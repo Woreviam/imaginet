@@ -1,13 +1,17 @@
+import unicodedata
 import os
-file = open("./annotations/train_annotations.txt", "r")
 
+def normalize_path(path):
+    return unicodedata.normalize("NFC", path)
+
+file = open("./annotations/train_annotations.txt", "r")
 file2 = open("./annotations/test_annotations.txt", "r")
 
 lines = file.readlines()
 lines2 = file2.readlines()
 directory_to_list = "./" #REPLACE WITH THE FOLDER WHERE ARE DOWNLOADED ARE IMAGE FOLDERS
-items = [os.path.normpath(line.split(',')[0].strip()) for line in lines]
-items += [os.path.normpath(line.split(',')[0].strip())for line in lines2]
+items = [normalize_path(os.path.normpath(line.split(',')[0].strip())) for line in lines]
+items += [normalize_path(os.path.normpath(line.split(',')[0].strip())) for line in lines2]
 items = set(items)
 
 num = 0
@@ -19,7 +23,7 @@ def delete_unused_files(annotations_set, directory):
     for root, _, files in os.walk(directory):
         for file in files:
             file_path = os.path.join(root, file)
-            relative_path = os.path.relpath(file_path, directory)
+            relative_path = normalize_path(os.path.relpath(file_path, directory))
 
             if relative_path not in referenced_files:
                 to_remove.append(file_path)
